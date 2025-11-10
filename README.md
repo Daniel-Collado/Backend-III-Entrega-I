@@ -1,5 +1,8 @@
-Iniciar el proyecto:
+# 🐾 Adoptme - Mocking y Generación de Datos con Faker
 
+## Iniciar el proyecto
+
+```bash
 npm install
 npm run dev
 
@@ -14,6 +17,7 @@ Listening on 8080
 
 
 🧩 Endpoints principales
+
 1️⃣ Generar mascotas falsas (solo en memoria)
 
 GET http://localhost:8080/api/mockingpets
@@ -31,8 +35,11 @@ No los guarda en la base de datos.
 Todos tienen la contraseña "coder123" hasheada y el role aleatorio (user o admin) como pedía la consigna.
 
 3️⃣ Generar e insertar datos reales en MongoDB
+
 POST http://localhost:8080/api/generateData
+
 Content-Type: application/json
+
 
 {
   "users": 10,
@@ -53,4 +60,5 @@ Content-Type: application/json
 💾 Luego se puede verificar en los endpoints reales:
 
 GET http://localhost:8080/api/users
+
 GET http://localhost:8080/api/pets
