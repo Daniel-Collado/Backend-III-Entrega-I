@@ -2,13 +2,30 @@ import { usersService } from "../services/index.js";
 import { createHash, passwordValidation } from "../utils/index.js";
 import jwt from 'jsonwebtoken';
 import UserDTO from '../dto/User.dto.js';
+import CustomError from "../services/errors/CustomError.js";
+import { EError } from "../services/errors/EError.js";
 
-const register = async (req, res) => {
+
+const register = async (req, res, next) => {
     try {
         const { first_name, last_name, email, password } = req.body;
-        if (!first_name || !last_name || !email || !password) return res.status(400).send({ status: "error", error: "Incomplete values" });
+        if (!first_name || !last_name || !email || !password) {
+            throw CustomError.createError({
+                name: "User creation error",
+                cause: "Campos obligatorios faltantes",
+                message: "Error al crear el usuario",
+                code: EError.MISSING_FIELDS_ERROR,
+            })
+        }
         const exists = await usersService.getUserByEmail(email);
-        if (exists) return res.status(400).send({ status: "error", error: "User already exists" });
+        if (exists) {
+            throw CustomError.createError({
+                name: "User already exists",
+                cause: `Email: ${email} ya registrado`,
+                message: "El usuario ya existe",
+                code: EError.USER_EXISTS_ERROR,
+            })
+        }
         const hashedPassword = await createHash(password);
         const user = {
             first_name,
@@ -20,7 +37,7 @@ const register = async (req, res) => {
         console.log(result);
         res.send({ status: "success", payload: result._id });
     } catch (error) {
-
+        next(error)
     }
 }
 
