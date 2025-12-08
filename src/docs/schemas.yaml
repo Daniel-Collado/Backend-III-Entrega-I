@@ -1,0 +1,105 @@
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "673c8911f0a9bca29d8f8c01"
+        first_name:
+          type: string
+          example: "Mario"
+        last_name:
+          type: string
+          example: "Mactas"
+        email:
+          type: string
+          example: "mactas@example.com"
+        role:
+          type: string
+          example: "user"
+        pets:
+          type: array
+          items:
+            type: object
+            properties:
+              _id:
+                type: string
+                example: "673c89abf0a9bca29d8f8c44"
+        documents:
+          type: array
+          description: "Documentos subidos por el usuario"
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                example: "dni_frontal.png"
+              reference:
+                type: string
+                example: "/public/documents/173010203-dni_frontal.png"
+
+        last_connection:
+          type: string
+          format: date-time
+          example: "2025-02-05T23:16:40.211Z"
+          description: "Última vez que el usuario realizó login o logout"
+
+    Pet:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "673c89abf0a9bca29d8f8c44"
+        name:
+          type: string
+          example: "Luna"
+        specie:
+          type: string
+          example: "dog"
+        birthDate:
+          type: string
+          format: date
+          example: "2020-05-14"
+        adopted:
+          type: boolean
+          example: false
+        owner:
+          type: string
+          nullable: true
+          example: null
+        image:
+          type: string
+          nullable: true
+          example: "/public/img/172635274321-perrito.png"
+          
+    PetCreate:
+      type: object
+      required:
+        - name
+        - specie
+        - birthDate
+      properties:
+        name:
+          type: string
+          example: "Luna"
+        specie:
+          type: string
+          example: "dog"
+        birthDate:
+          type: string
+          format: date
+          example: "2021-05-10"
+
+    Adoption:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "673c8abc00a9bca29d8f8d00"
+        owner:
+          type: string
+          example: "673c8911f0a9bca29d8f8c01"
+        pet:
+          type: string
+          example: "673c89abf0a9bca29d8f8c44"

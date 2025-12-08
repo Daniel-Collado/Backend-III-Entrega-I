@@ -1,0 +1,108 @@
+paths:
+  /api/sessions/register:
+    post:
+      summary: Registro de usuario
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                  description: Nombre
+                last_name:
+                  type: string
+                  description: Apellido
+                email:
+                  type: string
+                  description: Email
+                password:
+                  type: string
+                  description: Password
+      responses:
+        "200":
+          description: Usuario registrado correctamente
+        "400":
+          description: Error de validación
+
+  /api/sessions/login:
+    post:
+      summary: Inicia sesión de usuario y actualiza last_connection
+      tags:
+        - Sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: user@test.com
+                password:
+                  type: string
+                  example: 1234
+      responses:
+        "200":
+          description: Login exitoso. El campo last_connection del usuario se actualiza con la hora actual.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Logged in
+        "400":
+          description: Datos incompletos
+        "404":
+          description: Usuario no encontrado
+
+  /api/sessions/logout:
+    get:
+      summary: Logout de usuario
+      tags:
+        - Sessions
+      responses:
+        "200":
+          description: Logout exitoso. El campo last_connection se actualiza nuevamente a la hora actual.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: Logged out
+        "400":
+          description: No hay sesión activa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  error:
+                    type: string
+                    example: No session
+
+  /api/sessions/current:
+    get:
+      summary: Obtiene el usuario actual autenticado
+      tags:
+        - Sessions
+      responses:
+        "200":
+          description: Usuario actual
+        "401":
+          description: No autenticado

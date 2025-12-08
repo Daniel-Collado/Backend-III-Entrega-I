@@ -1,0 +1,160 @@
+paths:
+  /api/pets:
+    get:
+      summary: Obtiene todas las mascotas
+      tags:
+        - Pets
+      responses:
+        "200":
+          description: Lista de mascotas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  payload:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Pet"
+
+    post:
+      summary: Crea una nueva mascota
+      tags:
+        - Pets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetCreate"
+      responses:
+        "200":
+          description: Mascota creada correctamente
+
+  /api/pets/{pid}:
+    get:
+      summary: Obtiene una mascota por ID
+      tags:
+        - Pets
+      parameters: 
+        - in: path
+          name: pid
+          required: true
+          schema: 
+            type: string
+          description: ID de la mascota a obtener
+      responses:
+        "200":
+          description: Mascota encontrada
+          content: 
+            application/json:
+              schema: 
+                type: object
+                properties:
+                  status: 
+                    type: string
+                    example: success
+                  payload:
+                    $ref: "#/components/schemas/Pet"
+
+        "404":
+          description: Mascota no encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  error:
+                    type: string
+                    example: pet not found
+
+    put:
+      summary: Actualiza una mascota existente
+      tags:
+        - Pets
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "200":
+          description: Mascota actualizada correctamente
+
+    delete:
+      summary: Elimina una mascota por ID
+      tags:
+        - Pets
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mascota eliminada
+
+  /api/pets/withimage:
+    post:
+      summary: Crea una mascota con imagen
+      tags:
+        - Pets
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+                specie:
+                  type: string
+                birthDate:
+                  type: string
+                  format: date
+      responses:
+        "200":
+          description: Mascota creada con imagen
+
+  /api/pets/{pid}/image:
+    post:
+      summary: Actualiza la imagen de una mascota existente
+      tags:
+        - Pets
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Imagen actualizada
+        "404":
+          description: Mascota no encontrada

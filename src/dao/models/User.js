@@ -34,8 +34,20 @@ const schema = new mongoose.Schema({
             }
         ],
         default:[]
-    }
-})
+    },
+    documents:[
+        {
+            name: {
+                type: String,
+                required: true
+            },
+            reference: {
+                type: String,
+                required: true
+            }
+        }
+    ]
+});
 
 const userModel = mongoose.model(collection,schema);
 

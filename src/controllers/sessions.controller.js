@@ -3,7 +3,7 @@ import { createHash, passwordValidation } from "../utils/index.js";
 import jwt from 'jsonwebtoken';
 import UserDTO from '../dto/User.dto.js';
 import CustomError from "../services/errors/CustomError.js";
-import { EError } from "../services/errors/EError.js";
+import EError from "../services/errors/EError.js";
 
 
 const register = async (req, res, next) => {
@@ -34,7 +34,7 @@ const register = async (req, res, next) => {
             password: hashedPassword
         }
         let result = await usersService.create(user);
-        console.log(result);
+        //console.log(result);
         res.send({ status: "success", payload: result._id });
     } catch (error) {
         next(error)
@@ -48,9 +48,23 @@ const login = async (req, res) => {
     if(!user) return res.status(404).send({status:"error",error:"User doesn't exist"});
     const isValidPassword = await passwordValidation(user,password);
     if(!isValidPassword) return res.status(400).send({status:"error",error:"Incorrect password"});
+    await usersService.update(user._id, { last_connection: new Date() });
     const userDto = UserDTO.getUserTokenFrom(user);
     const token = jwt.sign(userDto,'tokenSecretJWT',{expiresIn:"1h"});
     res.cookie('coderCookie',token,{maxAge:3600000}).send({status:"success",message:"Logged in"})
+}
+
+const logout = async (req, res) => {
+    const cookie = req.cookies['coderCookie'];
+    if(!cookie) return res.status(400).send({ status: "error", error: "No session" });
+    const userData = jwt.verify(cookie, 'tokenSecretJWT');
+
+    await usersService.update(userData.sub, {
+        last_connection: new Date()
+    });
+
+    res.clearCookie('coderCookie');
+    res.send({ status: "success", message: "Logged out" });
 }
 
 const current = async(req,res) =>{
@@ -79,6 +93,7 @@ const unprotectedCurrent = async(req,res)=>{
 export default {
     current,
     login,
+    logout,
     register,
     current,
     unprotectedLogin,
